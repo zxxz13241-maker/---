@@ -88,8 +88,8 @@ function jet(color,type=0){
  add(new T.CylinderGeometry(1,1.3,11,10),body,0,0,0,-Math.PI/2);
  add(new T.ConeGeometry(1,5,10),body,0,0,-8,-Math.PI/2);
  add(new T.SphereGeometry(.85,10,8),M(0x14283c,{metalness:.9,roughness:.1}),0,.8,-3).scale.z=2.4;
- wing([[[0,-3],[9,3],[9,4.5],[0,3],[-9,4.5],[-9,3]],[[0,-4],[12,0],[12,3],[0,3],[-12,3],[-12,0]],[[0,-7],[7,5],[2,4],[0,5],[-2,4],[-7,5]],[[0,-6],[10,4],[6,3],[3,5],[0,3],[-3,5],[-6,3],[-10,4]],[[0,-5],[14,2],[14,5],[0,4],[-14,5],[-14,2]]][type],body,0);
- [-1,1].forEach(s=>{add(new T.CylinderGeometry(.25,.25,3.5,8),M(0xeeeeee),s*5,-.6,2,-Math.PI/2);add(new T.SphereGeometry(.25,8,6),new T.MeshBasicMaterial({color:s>0?0x33ff66:0xff3333}),s*[9,12,7,10,14][type],0,type==2?5:3.5)});
+ wing([[[0,-3],[9,3],[9,4.5],[0,3],[-9,4.5],[-9,3]],[[0,-4],[12,0],[12,3],[0,3],[-12,3],[-12,0]],[[0,-7],[7,5],[2,4],[0,5],[-2,4],[-7,5]]][type],body,0);
+ [-1,1].forEach(s=>{add(new T.CylinderGeometry(.25,.25,3.5,8),M(0xeeeeee),s*5,-.6,2,-Math.PI/2);add(new T.SphereGeometry(.25,8,6),new T.MeshBasicMaterial({color:s>0?0x33ff66:0xff3333}),s*(type==1?12:type?7:9),0,type==2?5:3.5)});
  wing([[0,2.5],[4.5,6],[0,5.5],[-4.5,6]],body,.2);
  [-1.2,1.2].forEach(x=>{const f=add(new T.BoxGeometry(.2,3,2.2),body,x,1.8,4.5,-.35);f.rotation.z=-x*.2});
  add(new T.CylinderGeometry(.9,.8,1,10),dark,0,0,6,Math.PI/2);
@@ -98,24 +98,19 @@ function jet(color,type=0){
  [-5,5].forEach(x=>{add(new T.CircleGeometry(.8,20),M(0x1d4f9e),x,.05,3,-Math.PI/2);add(new T.CircleGeometry(.35,16),M(0xffffff),x,.07,3,-Math.PI/2)});
  g.userData.flame=add(new T.ConeGeometry(.7,4,8),new T.MeshBasicMaterial({color:0xffa733}),0,0,8.4,Math.PI/2);
  scene.add(g);return g}
-const NAMES={p:['الصقر','النسر','السهم','الشبح','العملاق'],c:['رمادي','أسود','رملي','أزرق','ذهبي','أحمر','أخضر','بنفسجي','أبيض'],g:['مدفع مفرد','مدفع مزدوج','مدفع ثلاثي'],u:['درع أقوى','محرك أسرع','صواريخ أسرع','عملات مضاعفة','إصلاح ذاتي'],b:['أصفر','أزرق','أخضر','وردي'],t:['أبيض','أحمر','أزرق','أخضر']},LABEL={p:'الطائرات',c:'الطلاء',g:'السلاح',u:'الترقية',b:'الرصاص',t:'الدخان'},COL=[0x8d99a6,0x23272e,0xb59a6a,0x2f5f9e,0xd4a62a,0xb52b2b,0x3f7a3a,0x6b3fa0,0xe8edf2];
-let cfg={p:0,c:0,g:0,u:0,b:0,t:0},me,S,shake=0;
+const NAMES={p:['الصقر','النسر','السهم'],c:['رمادي','أسود','رملي','أزرق','ذهبي'],g:['مدفع مفرد','مدفع مزدوج'],u:['درع أقوى','محرك أسرع','صواريخ أسرع']},LABEL={p:'الطائرة',c:'الطلاء',g:'السلاح',u:'الترقية'},COL=[0x8d99a6,0x23272e,0xb59a6a,0x2f5f9e,0xd4a62a];
+let cfg={p:0,c:0,g:0,u:0},me,S,shake=0;
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('jet')))}catch(e){}
 const hangar=new T.Group();hangar.position.set(0,215,0);scene.add(hangar);
 hangar.add(new T.Mesh(new T.CylinderGeometry(20,22,1,48),M(0x343b44)));
 const ring=new T.Mesh(new T.TorusGeometry(17,.2,8,64),new T.MeshBasicMaterial({color:0xffc247}));ring.rotation.x=Math.PI/2;ring.position.y=.6;hangar.add(ring);
 [-18,0,18].forEach(z=>{const a=new T.Mesh(new T.TorusGeometry(26,.8,8,32,Math.PI),M(0x59636e));a.position.z=z;hangar.add(a)});
 function build(){if(me)scene.remove(me);me=jet(COL[cfg.c],cfg.p);me.position.set(0,220,0);
- if(cfg.p==4)me.scale.setScalar(1.3);
- S={hp:[100,150,75,120,220][cfg.p]+(cfg.u==0?40:0),spd:[1,.85,1.25,1.35,.9][cfg.p]*(cfg.u==1?1.2:1),turn:[1.4,1.15,1.75,1.8,1.3][cfg.p],mis:cfg.u==2?1.5:3}}
-const PRICE={p:[0,500,1200,2000,3000],c:[0,0,0,0,0,200,200,300,300],g:[0,400,1000],u:[0,300,400,800,600],b:[0,150,150,150],t:[0,200,200,200]};let tab='p';let bank={coins:0,own:[0]};
-try{Object.assign(bank,JSON.parse(localStorage.getItem('bank')))}catch(e){}
-function save(){try{localStorage.setItem('bank',JSON.stringify(bank));localStorage.setItem('jet',JSON.stringify(cfg))}catch(e){}}
-function options(){$('opts').innerHTML='<div class="row">💰 رصيدك: '+bank.coins+'</div>';const h=document.createElement('div');h.className='row';for(const k in NAMES){const b=document.createElement('button');b.textContent=LABEL[k];if(k==tab)b.className='sel';b.onclick=()=>{tab=k;options()};h.append(b)}$('opts').append(h);{const k=tab,d=document.createElement('div');d.className='row';NAMES[k].forEach((n,i)=>{const b=document.createElement('button');const lock=PRICE[k][i]>0&&!bank.own.includes(k+i);b.textContent=lock?n+' 🔒 '+PRICE[k][i]:n;if(cfg[k]==i)b.className='sel';b.onclick=()=>{if(lock){if(bank.coins<PRICE[k][i]){b.textContent='تحتاج '+(PRICE[k][i]-bank.coins)+' أيضاً';return}bank.coins-=PRICE[k][i];bank.own.push(k+i)}cfg[k]=i;save();build();options()};d.append(b)});$('opts').append(d)}}
-bank.own=bank.own.map(v=>typeof v=='number'?'p'+v:v);for(const k in PRICE)if(PRICE[k][cfg[k]]>0&&!bank.own.includes(k+cfg[k]))cfg[k]=0;
+ S={hp:[100,150,75][cfg.p]+(cfg.u==0?40:0),spd:[1,.85,1.25][cfg.p]*(cfg.u==1?1.2:1),turn:[1.4,1.15,1.75][cfg.p],mis:cfg.u==2?1.5:3}}
+function options(){$('opts').innerHTML='';for(const k in NAMES){const d=document.createElement('div');d.className='row';d.append(LABEL[k]);NAMES[k].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;if(cfg[k]==i)b.className='sel';b.onclick=()=>{cfg[k]=i;try{localStorage.setItem('jet',JSON.stringify(cfg))}catch(e){}build();options()};d.append(b)});$('opts').append(d)}}
 build();options();
 function best(s){let b=s;try{b=Math.max(s,+localStorage.getItem('best')||0);localStorage.setItem('best',b)}catch(e){}return b}
-function lobby(){options();on=false;foes.forEach(f=>scene.remove(f.m));shots.forEach(s=>scene.remove(s.m));foes=[];shots=[];pitch=yaw=roll=0;me.position.set(0,220,0);me.rotation.set(0,0,0);hangar.visible=true;drops.forEach(d=>scene.remove(d));drops=[];$('lock').style.display='none';if(eng)eng.g.gain.value=0;$('menu').style.display='flex'}
+function lobby(){on=false;foes.forEach(f=>scene.remove(f.m));shots.forEach(s=>scene.remove(s.m));foes=[];shots=[];pitch=yaw=roll=0;me.position.set(0,220,0);me.rotation.set(0,0,0);hangar.visible=true;drops.forEach(d=>scene.remove(d));drops=[];$('lock').style.display='none';if(eng)eng.g.gain.value=0;$('menu').style.display='flex'}
 let mcool=0,trail=0,foes=[],shots=[],sparks=[],hp,score,wave,yaw,pitch,roll,cool,on=false,ac;
 function sound(f,d,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(30,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+d)}
 function boom(p,n){for(let i=0;i<n;i++){const m=new T.Mesh(puff,new T.MeshBasicMaterial({color:i%3?0xff8a1f:0x333333}));m.position.copy(p);m.scale.setScalar(1+Math.random()*2);scene.add(m);sparks.push({m,v:V(R(70),R(70),R(70)),t:.9})}}
@@ -126,14 +121,14 @@ function spawn(){wave++;say(`الموجة ${wave}`);for(let i=0;i<wave+1;i++){co
 function start(){foes.forEach(f=>scene.remove(f.m));shots.forEach(s=>scene.remove(s.m));foes=[];shots=[];hangar.visible=false;hp=S.hp;score=wave=yaw=pitch=roll=cool=0;me.position.set(0,220,0);me.rotation.set(0,0,0);spawn();on=true;$('menu').style.display='none';try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 $('go').onclick=start;
 const keys={},input={x:0,y:0,fire:0,boost:0,missile:0};
-function smoke(p,s,t,c=0xdddddd){const m=new T.Mesh(puff,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.4,depthWrite:false}));m.position.copy(p);m.scale.setScalar(s);scene.add(m);sparks.push({m,v:V(),t})}
+function smoke(p,s,t){const m=new T.Mesh(puff,new T.MeshBasicMaterial({color:0xdddddd,transparent:true,opacity:.4,depthWrite:false}));m.position.copy(p);m.scale.setScalar(s);scene.add(m);sparks.push({m,v:V(),t})}
 onkeydown=e=>{keys[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault()};onkeyup=e=>keys[e.code]=0;
 const st=$('stick'),kn=$('knob');let sid=null;
 function move(e){const r=st.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/50,dy=(e.clientY-r.top-r.height/2)/50;let x=tall?dy:dx,y=tall?-dx:dy,l=Math.max(1,Math.hypot(x,y));input.x=x/l;input.y=y/l;kn.style.transform=`translate(${input.x*35}px,${input.y*35}px)`}
 st.onpointerdown=e=>{sid=e.pointerId;st.setPointerCapture(sid);move(e)};st.onpointermove=e=>{if(e.pointerId===sid)move(e)};
 st.onpointerup=st.onpointercancel=()=>{sid=null;input.x=input.y=0;kn.style.transform=''};
 ['fire','boost','missile'].forEach(k=>{const b=$(k);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);input[k]=1};b.onpointerup=b.onpointercancel=()=>input[k]=0});
-function shoot(from,dir,mine){const m=new T.Mesh(new T.BoxGeometry(.6,.6,9),new T.MeshBasicMaterial({color:mine?[0xfff27a,0x4db8ff,0x5dff7a,0xff6ad5][cfg.b]:0xff4d3d}));m.position.copy(from).addScaledVector(dir,12);m.lookAt(m.position.clone().add(dir));scene.add(m);shots.push({m,v:dir.clone().multiplyScalar(mine?900:420),t:1.6,mine})}
+function shoot(from,dir,mine){const m=new T.Mesh(new T.BoxGeometry(.6,.6,9),new T.MeshBasicMaterial({color:mine?0xfff27a:0xff4d3d}));m.position.copy(from).addScaledVector(dir,12);m.lookAt(m.position.clone().add(dir));scene.add(m);shots.push({m,v:dir.clone().multiplyScalar(mine?900:420),t:1.6,mine})}
 const clock=new T.Clock(),mat4=new T.Matrix4(),q=new T.Quaternion(),UP=V(0,1,0),rc=$('radar').getContext('2d');
 function update(dt){
  const x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)||input.x;
@@ -149,12 +144,11 @@ function update(dt){
  cool-=dt;
  if((input.fire||keys.Space)&&cool<0){cool=.12;let dir=fwd,best=.97;
   foes.forEach(f=>{const d=f.m.position.clone().sub(me.position);if(d.length()<900){d.normalize();const c=d.dot(fwd);if(c>best){best=c;dir=d}}});
-  if(cfg.g)(cfg.g==2?[-4,0,4]:[-3,3]).forEach(w=>shoot(V(w,0,0).applyQuaternion(me.quaternion).add(me.position),dir,true));else shoot(me.position,dir,true);sound(320,.07,.05)}
- if(cfg.u==4)hp=Math.min(S.hp,hp+2*dt);
+  if(cfg.g)[-3,3].forEach(w=>shoot(V(w,0,0).applyQuaternion(me.quaternion).add(me.position),dir,true));else shoot(me.position,dir,true);sound(320,.07,.05)}
  mcool-=dt;
  if((input.missile||keys.KeyM)&&mcool<0){let t=null,b=900;foes.forEach(f=>{const d=f.m.position.distanceTo(me.position);if(d<b){b=d;t=f}});if(t){mcool=S.mis;shoot(me.position,fwd,true);const s=shots[shots.length-1];s.hom=t;s.t=4;s.v.setLength(380);sound(220,.6,.2)}}
  $('missile').style.opacity=mcool>0?.35:1;
- trail-=dt;if(trail<0){trail=.05;[-8,8].forEach(w=>smoke(V(w,0,4).applyQuaternion(me.quaternion).add(me.position),.4,.6,[0xdddddd,0xff4d3d,0x3da5ff,0x5dff7a][cfg.t]));shots.forEach(s=>s.hom&&smoke(s.m.position,1.5,.8))}
+ trail-=dt;if(trail<0){trail=.05;[-8,8].forEach(w=>smoke(V(w,0,4).applyQuaternion(me.quaternion).add(me.position),.4,.6));shots.forEach(s=>s.hom&&smoke(s.m.position,1.5,.8))}
  for(const f of foes){const p=f.m.position,d=p.distanceTo(me.position);f.away-=dt;f.cool-=dt;
   if(d<110)f.away=2.5;
   const goal=f.away>0?p.clone().multiplyScalar(2).sub(me.position):me.position.clone();goal.y=Math.max(goal.y,70);
@@ -163,7 +157,7 @@ function update(dt){
   const to=me.position.clone().sub(p).normalize();
   if(f.cool<0&&d<600&&dir.dot(to)>.96){f.cool=.8;shoot(p,to.add(V(R(.05),R(.05),R(.05))).normalize(),false)}}
  for(const s of shots){if(s.hom&&s.hom.hp>0){s.v.lerp(s.hom.m.position.clone().sub(s.m.position).setLength(420),Math.min(1,dt*5));s.m.lookAt(s.m.position.clone().add(s.v))}s.m.position.addScaledVector(s.v,dt);s.t-=dt;
-  if(s.mine){for(const f of foes)if(f.hp>0&&s.m.position.distanceTo(f.m.position)<17){s.t=0;f.hp=s.hom?0:f.hp-1;boom(s.m.position,3);if(!f.hp){score+=100;bank.coins+=cfg.u==3?100:50;save();say('أسقطت طائرة معادية 💰');if(Math.random()<.4)drop(f.m.position);boom(f.m.position,30);sound(160,.7,.3);scene.remove(f.m)}break}}
+  if(s.mine){for(const f of foes)if(f.hp>0&&s.m.position.distanceTo(f.m.position)<17){s.t=0;f.hp=s.hom?0:f.hp-1;boom(s.m.position,3);if(!f.hp){score+=100;say('أسقطت طائرة معادية +100');if(Math.random()<.4)drop(f.m.position);boom(f.m.position,30);sound(160,.7,.3);scene.remove(f.m)}break}}
   else if(s.m.position.distanceTo(me.position)<10){s.t=0;hp-=7;shake=.4;boom(s.m.position,3);sound(110,.25,.2)}
   if(s.t<=0)scene.remove(s.m)}
  shots=shots.filter(s=>s.t>0);foes=foes.filter(f=>f.hp>0);
@@ -173,7 +167,7 @@ function update(dt){
  if(ac){if(!eng){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='sawtooth';l.frequency.value=220;o.connect(l);l.connect(g);g.connect(ac.destination);o.start();eng={o,g}}eng.o.frequency.value=(boost?95:60)*S.spd;eng.g.gain.value=.08}
  if(!foes.length){hp=Math.min(S.hp,hp+25);spawn()}
  if(hp<=0){boom(me.position,40);lobby();$('msg').textContent=`أُسقطت طائرتك! النقاط: ${score} — الموجة: ${wave} — أفضل نتيجة: ${best(score)}`;$('go').textContent='أقلع من جديد'}
- $('hp').firstChild.style.width=Math.max(0,hp/S.hp*100)+'%';$('info').textContent=`💰 ${bank.coins} | النقاط ${score} | الموجة ${wave} | الارتفاع ${Math.round(me.position.y)} | السرعة ${Math.round((boost?828:468)*S.spd)} كم/س`;
+ $('hp').firstChild.style.width=Math.max(0,hp/S.hp*100)+'%';$('info').textContent=`النقاط ${score} | الموجة ${wave} | الارتفاع ${Math.round(me.position.y)} | السرعة ${Math.round((boost?828:468)*S.spd)} كم/س`;
  rc.clearRect(0,0,100,100);rc.fillStyle='#0008';rc.beginPath();rc.arc(50,50,49,0,7);rc.fill();rc.fillStyle='#7dffb2';rc.fillRect(48,48,5,5);rc.fillStyle='#ff5a4a';
  for(const f of foes){const d=f.m.position.clone().sub(me.position).applyAxisAngle(UP,-yaw);let a=d.x/25,b=d.z/25,l=Math.max(1,Math.hypot(a,b)/44);rc.fillRect(47+a/l,47+b/l,6,6)}
 }
